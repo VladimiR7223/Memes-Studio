@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Фото на фото — Быстрый коллаж</title>
+  <title>Memes Studio — Коллаж и Стикеры</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -15,6 +15,7 @@
       --accent-text: var(--tg-theme-button-text-color, #ffffff);
       --border: rgba(255, 255, 255, 0.12);
       --danger: #ef4444;
+      --ok: #22c55e;
     }
 
     * {
@@ -43,7 +44,7 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       z-index: 10;
     }
 
@@ -54,24 +55,43 @@
       white-space: nowrap;
     }
 
+    .tabs {
+      display: inline-flex;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 2px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
     .toolbar-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
     }
 
-    .spacer {
-      flex: 1;
-    }
+    .spacer { flex: 1; }
 
     button, .btn-label {
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 11px;
-      font-size: 13px;
+      padding: 6px 10px;
+      font-size: 12.5px;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
@@ -81,52 +101,51 @@
       white-space: nowrap;
     }
 
-    button:hover, .btn-label:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
+    button:hover, .btn-label:hover { background: rgba(255, 255, 255, 0.14); }
+    button:active, .btn-label:active { transform: scale(0.97); }
+    button.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    button.active-toggle { outline: 2px solid var(--ok); background: rgba(34, 197, 94, 0.18); }
+    button.danger { color: #fca5a5; }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    button:active, .btn-label:active {
-      transform: scale(0.97);
-    }
+    input[type="file"] { display: none; }
 
-    button.primary {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-    }
-
-    button.primary:hover {
-      filter: brightness(1.08);
-    }
-
-    button.danger {
-      color: #fca5a5;
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    input[type="file"] {
-      display: none;
-    }
-
-    select, input[type="color"] {
+    select, input[type="color"], input[type="text"] {
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
       padding: 5px 8px;
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
-      cursor: pointer;
     }
 
-    input[type="color"] {
-      width: 32px;
-      height: 30px;
-      padding: 2px;
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+      min-width: 150px;
+    }
+
+    input[type="color"] { width: 32px; height: 30px; padding: 2px; cursor: pointer; }
+
+    .sticker-bar {
+      display: none;
+      background: rgba(255, 255, 255, 0.03);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 12px;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .sticker-bar.active { display: flex; }
+
+    .preset-chip {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border-color: rgba(59, 130, 246, 0.35);
     }
 
     main {
@@ -138,10 +157,10 @@
       overflow: hidden;
       padding: 12px;
       background-image:
-        linear-gradient(45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(255,255,255,0.03) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.03) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.03) 75%);
+        linear-gradient(45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(255,255,255,0.06) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.06) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.06) 75%);
       background-size: 24px 24px;
       background-position: 0 0, 0 12px, 12px -12px, -12px 0;
     }
@@ -158,8 +177,8 @@
     canvas {
       display: block;
       max-width: 100%;
-      max-height: calc(100vh - 110px);
-      max-height: calc(100dvh - 110px);
+      max-height: calc(100vh - 155px);
+      max-height: calc(100dvh - 155px);
       border-radius: 4px;
       touch-action: none;
     }
@@ -178,14 +197,8 @@
       padding: 20px;
     }
 
-    .hint strong {
-      color: var(--text);
-      font-size: 16px;
-    }
-
-    .hint span {
-      font-size: 13px;
-    }
+    .hint strong { color: var(--text); font-size: 16px; }
+    .hint span { font-size: 13px; }
 
     .drop-overlay {
       position: fixed;
@@ -201,9 +214,7 @@
       pointer-events: none;
     }
 
-    .drop-overlay.active {
-      display: flex;
-    }
+    .drop-overlay.active { display: flex; }
 
     .toast {
       position: fixed;
@@ -212,7 +223,7 @@
       transform: translateX(-50%) translateY(20px);
       background: #0f172a;
       color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.18);
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 13px;
@@ -221,58 +232,80 @@
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 100;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      max-width: 90vw;
+      text-align: center;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">🖼️ Фото на фото</div>
+    <div class="brand">🖼️ Memes Studio</div>
+
+    <div class="tabs">
+      <button id="tabCollage" class="tab-btn active">Коллаж</button>
+      <button id="tabSticker" class="tab-btn">Стикеры</button>
+    </div>
 
     <div class="toolbar-group">
-      <label class="btn-label" title="Добавить фото с диска">
+      <label class="btn-label">
         ➕ Фото
         <input id="fileInput" type="file" accept="image/*" multiple />
       </label>
 
       <select id="sizeSelect" title="Размер холста">
+        <option value="512x512">512×512 (Стикер TG)</option>
+        <option value="1024x1024" selected>1024×1024 (1:1)</option>
         <option value="1280x720">1280×720 (16:9)</option>
-        <option value="1080x1080" selected>1080×1080 (1:1)</option>
         <option value="1080x1920">1080×1920 (9:16)</option>
         <option value="1920x1080">1920×1080 (Full HD)</option>
       </select>
 
-      <input id="bgColor" type="color" value="#1e222a" title="Цвет фона холста" />
-      <button id="bgTransparentBtn" title="Прозрачный фон">🏁 Прозр.</button>
+      <input id="bgColor" type="color" value="#1e222a" title="Цвет фона" />
+      <button id="bgTransparentBtn" class="active-toggle" title="Прозрачный фон">🏁 Прозр.</button>
     </div>
 
     <div class="toolbar-group">
-      <button id="layerUpBtn" disabled title="Поднять слой выше">⬆️ Слой</button>
-      <button id="layerDownBtn" disabled title="Опустить слой ниже">⬇️ Слой</button>
-      <button id="dupBtn" disabled title="Дублировать выбранное">📄 Копия</button>
-      <button id="delBtn" class="danger" disabled title="Удалить слой (Delete)">🗑️</button>
-      <button id="clearBtn" class="danger" title="Очистить всё">🧹</button>
+      <button id="rmBgBtn" disabled title="Убрать фон у слоя (ИИ)">✂️ Убрать фон</button>
+      <button id="cropContentBtn" title="Обрезать холст под размер контента">📐 Под контент</button>
+      <button id="layerUpBtn" disabled>⬆️</button>
+      <button id="layerDownBtn" disabled>⬇️</button>
+      <button id="dupBtn" disabled>📄</button>
+      <button id="delBtn" class="danger" disabled>🗑️</button>
+      <button id="clearBtn" class="danger">🧹</button>
     </div>
 
     <div class="spacer"></div>
 
     <div class="toolbar-group">
-      <button id="copyBtn" class="primary" title="Копировать готовое фото (Ctrl+C)">📋 Копировать (Ctrl+C)</button>
-      <button id="downloadBtn" class="primary" title="Скачать PNG">💾 Скачать PNG</button>
+      <button id="copyBtn" class="primary">📋 Ctrl+C</button>
+      <button id="downloadBtn" class="primary">💾 PNG</button>
     </div>
   </header>
 
+  <div id="stickerBar" class="sticker-bar">
+    <input id="stickerTextInput" type="text" placeholder="КАПС-ТЕКСТ ДЛЯ СТИКЕРА..." />
+    <input id="textColor" type="color" value="#ffffff" title="Цвет текста" />
+    <input id="strokeColor" type="color" value="#000000" title="Цвет обводки" />
+    <button id="addTextBtn" class="primary">💬 Добавить текст</button>
+    <span style="color: var(--muted); font-size: 12px;">Пресеты:</span>
+    <button class="preset-chip" data-phrase="НУ И ЗАЧЕМ?">НУ И ЗАЧЕМ?</button>
+    <button class="preset-chip" data-phrase="Я В ШОКЕ">Я В ШОКЕ</button>
+    <button class="preset-chip" data-phrase="ПОНЯЛ, ПРИНЯЛ">ПОНЯЛ, ПРИНЯЛ</button>
+    <button class="preset-chip" data-phrase="НЕ МОЁ, ОТСТАНЬ">НЕ МОЁ, ОТСТАНЬ</button>
+    <button class="preset-chip" data-phrase="СРОЧНО В ПРОД">СРОЧНО В ПРОД</button>
+    <button class="preset-chip" data-phrase="ЛАДНО, УГОВОРИЛ">ЛАДНО, УГОВОРИЛ</button>
+    <button id="exportStickerBtn" class="primary">✨ PNG стикер (прозр.)</button>
+  </div>
+
   <main id="stage">
     <div id="canvasWrap">
-      <canvas id="canvas" width="1080" height="1080"></canvas>
+      <canvas id="canvas" width="1024" height="1024"></canvas>
       <div class="hint" id="emptyHint">
-        <strong>Нажми Ctrl+V или перетащи фото сюда</strong>
-        <span>Можно двигать, тянуть за уголок для масштаба и за верхний кружок для поворота.</span>
+        <strong>Ctrl+V, перетащи фото или добавь текст</strong>
+        <span>Двигай слои, тяни за угол для масштаба, за верхний кружок — для поворота.</span>
       </div>
     </div>
   </main>
@@ -280,24 +313,30 @@
   <div class="drop-overlay" id="dropOverlay">Отпусти фото, чтобы добавить на холст</div>
   <div class="toast" id="toast"></div>
 
-  <script>
-    // Безопасная инициализация Telegram Mini App SDK (не ломает работу офлайн / локально)
+  <script type="module">
     try {
       const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      if (tg) {
-        tg.ready();
-        tg.expand();
-      }
-    } catch (e) {
-      console.warn('Telegram WebApp SDK init skipped:', e);
-    }
+      if (tg) { tg.ready(); tg.expand(); }
+    } catch (_) {}
 
     const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+    const tabCollage = document.getElementById('tabCollage');
+    const tabSticker = document.getElementById('tabSticker');
+    const stickerBar = document.getElementById('stickerBar');
+    const stickerTextInput = document.getElementById('stickerTextInput');
+    const textColorInput = document.getElementById('textColor');
+    const strokeColorInput = document.getElementById('strokeColor');
+    const addTextBtn = document.getElementById('addTextBtn');
+    const exportStickerBtn = document.getElementById('exportStickerBtn');
+
     const fileInput = document.getElementById('fileInput');
     const sizeSelect = document.getElementById('sizeSelect');
     const bgColorInput = document.getElementById('bgColor');
     const bgTransparentBtn = document.getElementById('bgTransparentBtn');
+    const rmBgBtn = document.getElementById('rmBgBtn');
+    const cropContentBtn = document.getElementById('cropContentBtn');
     const layerUpBtn = document.getElementById('layerUpBtn');
     const layerDownBtn = document.getElementById('layerDownBtn');
     const dupBtn = document.getElementById('dupBtn');
@@ -311,48 +350,102 @@
 
     let layers = [];
     let selectedId = null;
-    let bgTransparent = false;
+    let bgTransparent = true;
     let nextId = 1;
-
     let dragState = null;
     let toastTimer = null;
+    let removeBgFn = null;
 
-    function showToast(msg) {
+    function showToast(msg, duration = 2400) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), duration);
     }
 
-    function updateButtons() {
-      const hasSel = selectedId !== null && layers.some(l => l.id === selectedId);
-      layerUpBtn.disabled = !hasSel;
-      layerDownBtn.disabled = !hasSel;
-      dupBtn.disabled = !hasSel;
-      delBtn.disabled = !hasSel;
-      emptyHint.style.display = layers.length === 0 ? 'flex' : 'none';
+    function setMode(mode) {
+      const isSticker = mode === 'sticker';
+      tabCollage.classList.toggle('active', !isSticker);
+      tabSticker.classList.toggle('active', isSticker);
+      stickerBar.classList.toggle('active', isSticker);
+      if (isSticker) {
+        bgTransparent = true;
+        bgTransparentBtn.classList.add('active-toggle');
+        sizeSelect.value = '512x512';
+        canvas.width = 512;
+        canvas.height = 512;
+        render(true);
+      }
     }
+
+    tabCollage.addEventListener('click', () => setMode('collage'));
+    tabSticker.addEventListener('click', () => setMode('sticker'));
 
     function getSelectedLayer() {
       return layers.find(l => l.id === selectedId) || null;
     }
 
+    function updateButtons() {
+      const sel = getSelectedLayer();
+      const hasSel = !!sel;
+      layerUpBtn.disabled = !hasSel;
+      layerDownBtn.disabled = !hasSel;
+      dupBtn.disabled = !hasSel;
+      delBtn.disabled = !hasSel;
+      rmBgBtn.disabled = !hasSel || sel.type !== 'image';
+      bgTransparentBtn.classList.toggle('active-toggle', bgTransparent);
+      emptyHint.style.display = layers.length === 0 ? 'flex' : 'none';
+    }
+
+    function drawLayerContent(targetCtx, layer) {
+      targetCtx.save();
+      targetCtx.translate(layer.x, layer.y);
+      targetCtx.rotate(layer.rotation);
+
+      if (layer.type === 'image') {
+        const w = layer.w * layer.scale;
+        const h = layer.h * layer.scale;
+        targetCtx.drawImage(layer.img, -w / 2, -h / 2, w, h);
+      } else if (layer.type === 'text') {
+        const fontSize = Math.round(layer.fontSize * layer.scale);
+        targetCtx.font = `900 ${fontSize}px Impact, "Arial Black", sans-serif`;
+        targetCtx.textAlign = 'center';
+        targetCtx.textBaseline = 'middle';
+        targetCtx.lineJoin = 'round';
+        targetCtx.lineWidth = Math.max(6, fontSize * 0.16);
+        targetCtx.strokeStyle = layer.strokeColor || '#000000';
+        targetCtx.strokeText(layer.text, 0, 0);
+        targetCtx.fillStyle = layer.fillColor || '#ffffff';
+        targetCtx.fillText(layer.text, 0, 0);
+      }
+
+      targetCtx.restore();
+    }
+
+    function getLayerBounds(layer) {
+      if (layer.type === 'image') {
+        return { w: layer.w * layer.scale, h: layer.h * layer.scale };
+      }
+      const temp = document.createElement('canvas').getContext('2d');
+      const fontSize = Math.round(layer.fontSize * layer.scale);
+      temp.font = `900 ${fontSize}px Impact, "Arial Black", sans-serif`;
+      const metrics = temp.measureText(layer.text);
+      const w = Math.max(80, metrics.width + fontSize * 0.4);
+      const h = fontSize * 1.3;
+      layer._cachedW = w;
+      layer._cachedH = h;
+      return { w, h };
+    }
+
     function render(includeSelection = true) {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       if (!bgTransparent) {
         ctx.fillStyle = bgColorInput.value;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
       for (const layer of layers) {
-        ctx.save();
-        ctx.translate(layer.x, layer.y);
-        ctx.rotate(layer.rotation);
-        const w = layer.w * layer.scale;
-        const h = layer.h * layer.scale;
-        ctx.drawImage(layer.img, -w / 2, -h / 2, w, h);
-        ctx.restore();
+        drawLayerContent(ctx, layer);
       }
 
       if (includeSelection) {
@@ -362,17 +455,16 @@
     }
 
     function drawSelection(layer) {
-      const w = layer.w * layer.scale;
-      const h = layer.h * layer.scale;
-      const handleSize = Math.max(12, canvas.width * 0.014);
-      const rotOffset = Math.max(30, canvas.width * 0.035);
+      const { w, h } = getLayerBounds(layer);
+      const handleSize = Math.max(12, canvas.width * 0.015);
+      const rotOffset = Math.max(28, canvas.width * 0.04);
 
       ctx.save();
       ctx.translate(layer.x, layer.y);
       ctx.rotate(layer.rotation);
 
       ctx.strokeStyle = '#3b82f6';
-      ctx.lineWidth = Math.max(2, canvas.width * 0.0025);
+      ctx.lineWidth = Math.max(2, canvas.width * 0.003);
       ctx.setLineDash([8, 6]);
       ctx.strokeRect(-w / 2, -h / 2, w, h);
       ctx.setLineDash([]);
@@ -386,11 +478,8 @@
       ctx.beginPath();
       ctx.arc(0, -h / 2 - rotOffset, handleSize * 0.7, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#fff';
-      ctx.stroke();
 
       ctx.fillStyle = '#fff';
-      ctx.strokeStyle = '#3b82f6';
       ctx.fillRect(w / 2 - handleSize / 2, h / 2 - handleSize / 2, handleSize, handleSize);
       ctx.strokeRect(w / 2 - handleSize / 2, h / 2 - handleSize / 2, handleSize, handleSize);
 
@@ -405,9 +494,10 @@
         img.onload = () => {
           const maxSide = Math.min(canvas.width, canvas.height) * 0.65;
           const ratio = Math.min(maxSide / img.width, maxSide / img.height, 1);
-          const offset = (layers.length % 6) * 24 - 40;
+          const offset = (layers.length % 6) * 20 - 30;
           const layer = {
             id: nextId++,
+            type: 'image',
             img,
             x: canvas.width / 2 + offset,
             y: canvas.height / 2 + offset,
@@ -427,6 +517,152 @@
       reader.readAsDataURL(file);
     }
 
+    function addTextLayer(rawText) {
+      const text = (rawText || '').trim().toUpperCase();
+      if (!text) return;
+      const layer = {
+        id: nextId++,
+        type: 'text',
+        text,
+        x: canvas.width / 2,
+        y: canvas.height * 0.82,
+        fontSize: Math.max(36, Math.round(canvas.width * 0.085)),
+        scale: 1,
+        rotation: 0,
+        fillColor: textColorInput.value,
+        strokeColor: strokeColorInput.value
+      };
+      layers.push(layer);
+      selectedId = layer.id;
+      updateButtons();
+      render(true);
+      showToast('Текст добавлен');
+    }
+
+    addTextBtn.addEventListener('click', () => addTextLayer(stickerTextInput.value));
+    document.querySelectorAll('.preset-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const phrase = btn.dataset.phrase;
+        stickerTextInput.value = phrase;
+        addTextLayer(phrase);
+      });
+    });
+
+    // Удаление фона (ИИ с фолбэком)
+    async function removeBackgroundForSelected() {
+      const sel = getSelectedLayer();
+      if (!sel || sel.type !== 'image') return;
+      rmBgBtn.disabled = true;
+      showToast('✂️ Убираю фон (первый запуск может занять пару секунд)...', 5000);
+
+      try {
+        if (!removeBgFn) {
+          const mod = await import('https://esm.sh/@imgly/background-removal@1.5.5');
+          removeBgFn = mod.removeBackground;
+        }
+        const srcCanvas = document.createElement('canvas');
+        srcCanvas.width = sel.img.naturalWidth || sel.img.width;
+        srcCanvas.height = sel.img.naturalHeight || sel.img.height;
+        srcCanvas.getContext('2d').drawImage(sel.img, 0, 0);
+        const blob = await new Promise(r => srcCanvas.toBlob(r, 'image/png'));
+        const outBlob = await removeBgFn(blob);
+        const url = URL.createObjectURL(outBlob);
+        const cleanImg = new Image();
+        cleanImg.onload = () => {
+          sel.img = cleanImg;
+          sel.w = cleanImg.width;
+          sel.h = cleanImg.height;
+          URL.revokeObjectURL(url);
+          render(true);
+          showToast('✅ Фон удалён');
+        };
+        cleanImg.src = url;
+      } catch (err) {
+        // Фолбэк: простое удаление однотонного фона по углам
+        const c = document.createElement('canvas');
+        c.width = sel.img.naturalWidth || sel.img.width;
+        c.height = sel.img.naturalHeight || sel.img.height;
+        const tctx = c.getContext('2d');
+        tctx.drawImage(sel.img, 0, 0);
+        const data = tctx.getImageData(0, 0, c.width, c.height);
+        const d = data.data;
+        const bgR = d[0], bgG = d[1], bgB = d[2];
+        const tol = 38;
+        for (let i = 0; i < d.length; i += 4) {
+          const dist = Math.hypot(d[i] - bgR, d[i + 1] - bgG, d[i + 2] - bgB);
+          if (dist < tol) d[i + 3] = 0;
+        }
+        tctx.putImageData(data, 0, 0);
+        const fallbackImg = new Image();
+        fallbackImg.onload = () => {
+          sel.img = fallbackImg;
+          render(true);
+          showToast('⚠️ ИИ недоступен, применён базовый ключ по фону');
+        };
+        fallbackImg.src = c.toDataURL('image/png');
+      } finally {
+        updateButtons();
+      }
+    }
+
+    rmBgBtn.addEventListener('click', removeBackgroundForSelected);
+
+    // Автокадрирование под реальный контент (с отступом)
+    function cropToContent(padding = 24) {
+      const prevTransparent = bgTransparent;
+      bgTransparent = true;
+      render(false);
+
+      const { width, height } = canvas;
+      const pixels = ctx.getImageData(0, 0, width, height).data;
+      let minX = width, minY = height, maxX = -1, maxY = -1;
+
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          const alpha = pixels[(y * width + x) * 4 + 3];
+          if (alpha > 8) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX < minX || maxY < minY) {
+        bgTransparent = prevTransparent;
+        render(true);
+        showToast('На холсте нет контента для кадрирования');
+        return;
+      }
+
+      minX = Math.max(0, minX - padding);
+      minY = Math.max(0, minY - padding);
+      maxX = Math.min(width - 1, maxX + padding);
+      maxY = Math.min(height - 1, maxY + padding);
+
+      const cropW = maxX - minX + 1;
+      const cropH = maxY - minY + 1;
+
+      const cropped = document.createElement('canvas');
+      cropped.width = cropW;
+      cropped.height = cropH;
+      cropped.getContext('2d').drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+
+      for (const l of layers) {
+        l.x -= minX;
+        l.y -= minY;
+      }
+
+      canvas.width = cropW;
+      canvas.height = cropH;
+      bgTransparent = prevTransparent;
+      render(true);
+      showToast(`📐 Кадрировано до ${cropW}×${cropH}`);
+    }
+
+    cropContentBtn.addEventListener('click', () => cropToContent(24));
+
     function getPointerPos(e) {
       const rect = canvas.getBoundingClientRect();
       return {
@@ -436,82 +672,51 @@
     }
 
     function toLocal(layer, px, py) {
-      const dx = px - layer.x;
-      const dy = py - layer.y;
-      const cos = Math.cos(-layer.rotation);
-      const sin = Math.sin(-layer.rotation);
-      return {
-        x: dx * cos - dy * sin,
-        y: dx * sin + dy * cos
-      };
+      const dx = px - layer.x, dy = py - layer.y;
+      const cos = Math.cos(-layer.rotation), sin = Math.sin(-layer.rotation);
+      return { x: dx * cos - dy * sin, y: dx * sin + dy * cos };
     }
 
     function hitTestHandle(layer, px, py) {
       const local = toLocal(layer, px, py);
-      const w = layer.w * layer.scale;
-      const h = layer.h * layer.scale;
-      const tol = Math.max(22, canvas.width * 0.025);
-      const rotOffset = Math.max(30, canvas.width * 0.035);
-
-      if (Math.hypot(local.x, local.y - (-h / 2 - rotOffset)) <= tol) {
-        return 'rotate';
-      }
-      if (Math.hypot(local.x - w / 2, local.y - h / 2) <= tol) {
-        return 'scale';
-      }
+      const { w, h } = getLayerBounds(layer);
+      const tol = Math.max(22, canvas.width * 0.03);
+      const rotOffset = Math.max(28, canvas.width * 0.04);
+      if (Math.hypot(local.x, local.y - (-h / 2 - rotOffset)) <= tol) return 'rotate';
+      if (Math.hypot(local.x - w / 2, local.y - h / 2) <= tol) return 'scale';
       return null;
     }
 
     function hitTestLayer(layer, px, py) {
       const local = toLocal(layer, px, py);
-      const w = layer.w * layer.scale;
-      const h = layer.h * layer.scale;
+      const { w, h } = getLayerBounds(layer);
       return Math.abs(local.x) <= w / 2 && Math.abs(local.y) <= h / 2;
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       canvas.setPointerCapture(e.pointerId);
       const pos = getPointerPos(e);
-
       const sel = getSelectedLayer();
       if (sel) {
         const handle = hitTestHandle(sel, pos.x, pos.y);
         if (handle === 'rotate') {
-          dragState = {
-            mode: 'rotate',
-            layer: sel,
-            startAngle: Math.atan2(pos.y - sel.y, pos.x - sel.x),
-            origRotation: sel.rotation
-          };
+          dragState = { mode: 'rotate', layer: sel, startAngle: Math.atan2(pos.y - sel.y, pos.x - sel.x), origRotation: sel.rotation };
           return;
         }
         if (handle === 'scale') {
-          const dist = Math.hypot(pos.x - sel.x, pos.y - sel.y);
-          dragState = {
-            mode: 'scale',
-            layer: sel,
-            startDist: Math.max(dist, 10),
-            origScale: sel.scale
-          };
+          dragState = { mode: 'scale', layer: sel, startDist: Math.max(Math.hypot(pos.x - sel.x, pos.y - sel.y), 10), origScale: sel.scale };
           return;
         }
       }
-
       for (let i = layers.length - 1; i >= 0; i--) {
         if (hitTestLayer(layers[i], pos.x, pos.y)) {
           selectedId = layers[i].id;
-          dragState = {
-            mode: 'move',
-            layer: layers[i],
-            offsetX: pos.x - layers[i].x,
-            offsetY: pos.y - layers[i].y
-          };
+          dragState = { mode: 'move', layer: layers[i], offsetX: pos.x - layers[i].x, offsetY: pos.y - layers[i].y };
           updateButtons();
           render(true);
           return;
         }
       }
-
       selectedId = null;
       updateButtons();
       render(true);
@@ -521,16 +726,14 @@
       if (!dragState) return;
       const pos = getPointerPos(e);
       const l = dragState.layer;
-
       if (dragState.mode === 'move') {
         l.x = pos.x - dragState.offsetX;
         l.y = pos.y - dragState.offsetY;
       } else if (dragState.mode === 'scale') {
         const dist = Math.hypot(pos.x - l.x, pos.y - l.y);
-        l.scale = Math.max(0.05, Math.min(10, dragState.origScale * (dist / dragState.startDist)));
+        l.scale = Math.max(0.1, Math.min(10, dragState.origScale * (dist / dragState.startDist)));
       } else if (dragState.mode === 'rotate') {
-        const angle = Math.atan2(pos.y - l.y, pos.x - l.x);
-        l.rotation = dragState.origRotation + (angle - dragState.startAngle);
+        l.rotation = dragState.origRotation + (Math.atan2(pos.y - l.y, pos.x - l.x) - dragState.startAngle);
       }
       render(true);
     });
@@ -542,36 +745,52 @@
       const sel = getSelectedLayer();
       if (!sel) return;
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.07 : 0.93;
-      sel.scale = Math.max(0.05, Math.min(10, sel.scale * factor));
+      sel.scale = Math.max(0.1, Math.min(10, sel.scale * (e.deltaY < 0 ? 1.07 : 0.93)));
       render(true);
     }, { passive: false });
+
+    function exportTransparentBlob() {
+      const prevTransparent = bgTransparent;
+      bgTransparent = true;
+      render(false);
+      return new Promise(resolve => {
+        canvas.toBlob(blob => {
+          bgTransparent = prevTransparent;
+          render(true);
+          resolve(blob);
+        }, 'image/png');
+      });
+    }
+
+    async function downloadPNG(forceTransparent = false, filenamePrefix = 'collage') {
+      const blob = forceTransparent
+        ? await exportTransparentBlob()
+        : await new Promise(resolve => {
+            render(false);
+            canvas.toBlob(b => { render(true); resolve(b); }, 'image/png');
+          });
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `${filenamePrefix}-${Date.now()}.png`;
+      a.href = url;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(forceTransparent ? '✨ Прозрачный PNG сохранён' : '💾 PNG сохранён');
+    }
 
     async function copyCanvasToClipboard() {
       render(false);
       try {
-        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-          throw new Error('Clipboard API unavailable');
-        }
-        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('no blob');
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') throw new Error('no clipboard');
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-        showToast('✅ Скопировано в буфер! Жми Ctrl+V где угодно');
-      } catch (err) {
-        showToast('⚠️ Буфер заблокирован (нужен HTTPS) — используй «Скачать PNG»');
+        showToast('✅ Скопировано в буфер');
+      } catch (_) {
+        showToast('⚠️ Буфер заблокирован — используй «PNG»');
       } finally {
         render(true);
       }
-    }
-
-    function downloadCanvas() {
-      render(false);
-      const a = document.createElement('a');
-      a.download = `collage-${Date.now()}.png`;
-      a.href = canvas.toDataURL('image/png');
-      a.click();
-      render(true);
-      showToast('💾 PNG сохранён');
     }
 
     document.addEventListener('paste', (e) => {
@@ -588,11 +807,12 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT') return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
         e.preventDefault();
         copyCanvasToClipboard();
       } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedId !== null) {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
         layers = layers.filter(l => l.id !== selectedId);
         selectedId = layers.length ? layers[layers.length - 1].id : null;
         updateButtons();
@@ -601,26 +821,12 @@
     });
 
     let dragCounter = 0;
-    window.addEventListener('dragenter', (e) => {
-      e.preventDefault();
-      dragCounter++;
-      dropOverlay.classList.add('active');
-    });
-    window.addEventListener('dragleave', (e) => {
-      e.preventDefault();
-      dragCounter--;
-      if (dragCounter <= 0) {
-        dragCounter = 0;
-        dropOverlay.classList.remove('active');
-      }
-    });
+    window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; dropOverlay.classList.add('active'); });
+    window.addEventListener('dragleave', (e) => { e.preventDefault(); if (--dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.remove('active'); } });
     window.addEventListener('dragover', (e) => e.preventDefault());
     window.addEventListener('drop', (e) => {
-      e.preventDefault();
-      dragCounter = 0;
-      dropOverlay.classList.remove('active');
-      const files = Array.from(e.dataTransfer.files || []);
-      files.forEach(addImageFromFile);
+      e.preventDefault(); dragCounter = 0; dropOverlay.classList.remove('active');
+      Array.from(e.dataTransfer.files || []).forEach(addImageFromFile);
     });
 
     fileInput.addEventListener('change', (e) => {
@@ -630,64 +836,36 @@
 
     sizeSelect.addEventListener('change', () => {
       const [w, h] = sizeSelect.value.split('x').map(Number);
-      canvas.width = w;
-      canvas.height = h;
+      canvas.width = w; canvas.height = h;
       render(true);
     });
 
-    bgColorInput.addEventListener('input', () => {
-      bgTransparent = false;
-      render(true);
-    });
-
-    bgTransparentBtn.addEventListener('click', () => {
-      bgTransparent = !bgTransparent;
-      showToast(bgTransparent ? 'Фон: прозрачный' : 'Фон: цветной');
-      render(true);
-    });
+    bgColorInput.addEventListener('input', () => { bgTransparent = false; updateButtons(); render(true); });
+    bgTransparentBtn.addEventListener('click', () => { bgTransparent = !bgTransparent; updateButtons(); render(true); });
 
     layerUpBtn.addEventListener('click', () => {
-      const idx = layers.findIndex(l => l.id === selectedId);
-      if (idx >= 0 && idx < layers.length - 1) {
-        [layers[idx], layers[idx + 1]] = [layers[idx + 1], layers[idx]];
-        render(true);
-      }
+      const i = layers.findIndex(l => l.id === selectedId);
+      if (i >= 0 && i < layers.length - 1) { [layers[i], layers[i + 1]] = [layers[i + 1], layers[i]]; render(true); }
     });
-
     layerDownBtn.addEventListener('click', () => {
-      const idx = layers.findIndex(l => l.id === selectedId);
-      if (idx > 0) {
-        [layers[idx], layers[idx - 1]] = [layers[idx - 1], layers[idx]];
-        render(true);
-      }
+      const i = layers.findIndex(l => l.id === selectedId);
+      if (i > 0) { [layers[i], layers[i - 1]] = [layers[i - 1], layers[i]]; render(true); }
     });
-
     dupBtn.addEventListener('click', () => {
-      const sel = getSelectedLayer();
-      if (!sel) return;
-      const copy = { ...sel, id: nextId++, x: sel.x + 30, y: sel.y + 30 };
-      layers.push(copy);
-      selectedId = copy.id;
-      updateButtons();
-      render(true);
+      const sel = getSelectedLayer(); if (!sel) return;
+      const copy = { ...sel, id: nextId++, x: sel.x + 28, y: sel.y + 28 };
+      layers.push(copy); selectedId = copy.id; updateButtons(); render(true);
     });
-
     delBtn.addEventListener('click', () => {
       layers = layers.filter(l => l.id !== selectedId);
       selectedId = layers.length ? layers[layers.length - 1].id : null;
-      updateButtons();
-      render(true);
+      updateButtons(); render(true);
     });
-
-    clearBtn.addEventListener('click', () => {
-      layers = [];
-      selectedId = null;
-      updateButtons();
-      render(true);
-    });
+    clearBtn.addEventListener('click', () => { layers = []; selectedId = null; updateButtons(); render(true); });
 
     copyBtn.addEventListener('click', copyCanvasToClipboard);
-    downloadBtn.addEventListener('click', downloadCanvas);
+    downloadBtn.addEventListener('click', () => downloadPNG(bgTransparent, 'collage'));
+    exportStickerBtn.addEventListener('click', () => downloadPNG(true, 'sticker'));
 
     updateButtons();
     render(true);
